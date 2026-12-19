@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nail hợp mệnh</title>
-<meta name="description" content="Trang gợi ý mẫu nail theo ngũ hành và tone da (8 tone, sắc ấm lạnh). Có chụp ảnh tay để gợi ý dáng móng hợp. Nhập ngày sinh để tính mệnh theo năm âm lịch (Kim, Mộc, Thủy, Hỏa, Thổ), chọn màu da, rồi xem bàn tay minh họa sơn mẫu nail hợp nhất hoặc bấm Random để đổi mẫu. Có thư viện chung để mọi người tải ảnh mẫu nail lên, Claude tự phân loại kiểu, dáng và màu của ảnh, bảng màu hợp, màu nên tránh và bộ sưu tập ảnh móng thật và mẫu nail minh họa xếp theo độ hợp, chọn được dáng móng vuông, oval, tròn, almond, nhọn, coffin và độ dài.">
+<meta name="description" content="Trang gợi ý mẫu nail theo ngũ hành và tone da (8 tone, sắc ấm lạnh). Có chụp ảnh tay để gợi ý dáng móng hợp. Nhập ngày sinh để tính mệnh theo năm âm lịch (Kim, Mộc, Thủy, Hỏa, Thổ), chọn màu da, rồi xem bàn tay minh họa sơn mẫu nail hợp nhất hoặc bấm Random để đổi mẫu. Có thư viện chung để mọi người tải ảnh mẫu nail lên, AI tự phân loại kiểu, dáng và màu của ảnh, bảng màu hợp, màu nên tránh và bộ sưu tập ảnh móng thật và mẫu nail minh họa xếp theo độ hợp, chọn được dáng móng vuông, oval, tròn, almond, nhọn, coffin và độ dài.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Playfair+Display:wght@700&display=swap&subset=vietnamese">
 <style>
@@ -179,7 +179,7 @@ footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
  <div class="wrap hb">
   <div>
    <h2>Chụp tay tìm dáng móng hợp</h2>
-   <p>Chụp mu bàn tay, các ngón duỗi thẳng, dưới ánh sáng tự nhiên. Trang sẽ ước lượng tone da từ ảnh, bạn chọn thêm dáng ngón và giường móng để được gợi ý dáng móng hợp nhất. Ảnh tay chỉ dùng để phân tích, không lưu lên thư viện.</p>
+   <p>Chụp mu bàn tay, các ngón duỗi thẳng, dưới ánh sáng tự nhiên. AI sẽ xem tone da, dáng ngón và giường móng để gợi ý dáng móng hợp nhất. Ảnh được gửi tới AI Gemini của Google để phân tích, không lưu lên thư viện.</p>
    <div class="btns">
     <label class="btn pri" for="hcam">Chụp ảnh tay</label>
     <label class="btn sec" for="hpick">Chọn ảnh có sẵn</label>
@@ -213,6 +213,7 @@ footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
      <label for="ufile">Chọn ảnh (chọn được nhiều ảnh cùng lúc)</label>
      <input type="file" id="ufile" accept="image/*" multiple>
      <textarea class="pz" id="upaste" rows="2" aria-label="Dán hoặc kéo thả ảnh vào đây" placeholder="Hoặc bấm vào đây rồi nhấn Ctrl+V để dán ảnh đã copy. Kéo thả ảnh vào đây cũng được. Trên điện thoại: chạm giữ rồi chọn Dán."></textarea>
+     <p class="note">Ảnh được gửi tới AI Gemini của Google để tự điền thông tin ngay khi bạn chọn.</p>
      <div class="uprev" id="uprev"></div>
     </div>
     <div class="full ufields" id="ufields" hidden>
@@ -625,7 +626,7 @@ async function addFiles(list){
  const fs=[...list].filter(f=>f&&/^image\//.test(f.type));
  if(!fs.length)return umsg('Không thấy ảnh nào. Hãy copy chính tấm ảnh (chuột phải vào ảnh, chọn Sao chép hình ảnh) rồi dán lại.');
  fs.forEach(f=>{const it=Object.assign(blank(),{f,u:URL.createObjectURL(f)});pend.push(it);classify(it)});
- if(sel<0)sel=0;fillForm();showPend();umsg(`Đã có ${pend.length} ảnh chờ tải lên. Trang đã tự đoán hành màu, bạn chọn thêm kiểu và dáng nhé.`);
+ if(sel<0)sel=0;fillForm();showPend();umsg(`Đã có ${pend.length} ảnh chờ tải lên. Trang đang tự điền tên, kiểu, dáng và hành, bạn xem lại rồi bấm tải lên nhé.`);
 }
 $('ufile').addEventListener('change',()=>{addFiles($('ufile').files);$('ufile').value=''});
 const pz=$('upaste');
@@ -728,6 +729,17 @@ handRules();
 const CFG=window.NAIL_CONFIG||{},SB=(CFG.url||'').replace(/\/+$/,''),KEYS=CFG.key||'';
 const H=x=>Object.assign({apikey:KEYS,Authorization:'Bearer '+KEYS},x||{});
 const pub=p=>SB+'/storage/v1/object/public/nails/'+p.split('/').map(encodeURIComponent).join('/');
+/* AI phân loại: gọi hàm "classify" trên Supabase, khóa Gemini nằm ở đó, không nằm trong trang */
+if(SB&&KEYS&&CFG.ai!==false){
+ const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(b)});
+ smp={json:async(prompt,{images})=>{
+  const kind=prompt===HPROMPT?'hand':'nail',im=images[0];
+  const r=await fetch(SB+'/functions/v1/classify',{method:'POST',headers:H({'Content-Type':'application/json'}),body:JSON.stringify({kind,mime:im.type||'image/jpeg',image:await b64(im)})});
+  const j=await r.json().catch(()=>null);
+  if(!r.ok||!j||j.error){console.warn('classify',r.status,j);throw{code:'ai',message:j&&j.error}}
+  return j;
+ }};
+}
 async function loadLib(){
  const res=await fetch(SB+'/rest/v1/nails?select=*&order=created_at.desc&limit=1000',{headers:H()});
  if(!res.ok)throw new Error('HTTP '+res.status);

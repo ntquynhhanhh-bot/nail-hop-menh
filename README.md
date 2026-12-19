@@ -37,6 +37,15 @@ Mỗi ảnh tối đa 5 MB và chỉ nhận JPEG, PNG, WebP. Trang tự nén ả
 
 ## Khác với bản trên Claude
 
-- Không có AI tự phân loại ảnh: trang chỉ tự đoán hành theo màu ảnh, người tải chọn kiểu và dáng.
-- Phần chụp tay: trang ước lượng tone da từ màu ảnh, người dùng chọn dáng ngón và giường móng để được gợi ý dáng móng.
+- Phân loại ảnh và phân tích tay dùng AI Gemini của Google thay cho Claude. Khi Gemini lỗi hoặc hết lượt, trang tự đoán hành theo màu ảnh, phần còn lại người dùng chọn tay.
 - Người xem không xóa được ảnh trên web, chỉ chủ trang xóa trong Supabase.
+
+## Tự phân loại ảnh bằng AI Gemini (miễn phí)
+
+1. Vào https://aistudio.google.com/apikey, đăng nhập Google, bấm **Create API key**, sao chép khóa.
+2. Supabase > Edge Functions > **Secrets** > Add new secret: tên `GEMINI_API_KEY`, giá trị là khóa vừa chép. (Không dán khóa này vào config.js hay gửi cho ai.)
+3. Supabase > Edge Functions > **Deploy a new function** > Via Editor, đặt tên `classify`, dán toàn bộ `supabase/functions/classify/index.ts`, bấm Deploy.
+4. Trong Settings của hàm `classify`, tắt **Verify JWT** rồi lưu.
+5. Mở web, chọn thử 1 ảnh: tên, kiểu, dáng, hành sẽ tự điền. Nếu lỗi, trang vẫn đoán hành theo màu.
+
+Gói miễn phí của Gemini có giới hạn lượt mỗi ngày. Hàm cũng chặn mỗi máy khoảng 20 lượt/phút. Ảnh người dùng chọn được gửi tới Google để phân tích.
