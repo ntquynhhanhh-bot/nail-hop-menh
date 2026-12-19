@@ -13,6 +13,10 @@ create table if not exists public.nails (
 );
 alter table public.nails enable row level security;
 
+-- Cho web truy cập bảng: chỉ xem và thêm, không sửa/xóa.
+revoke all on public.nails from anon, authenticated;
+grant select, insert on public.nails to anon, authenticated;
+
 -- Ai cũng xem được, ai cũng thêm được (không cần đăng nhập). Không ai sửa/xóa được từ web.
 drop policy if exists "nails_read" on public.nails;
 create policy "nails_read" on public.nails for select to anon, authenticated using (true);
