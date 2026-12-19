@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nail hợp mệnh</title>
+<meta name="description" content="Trang gợi ý mẫu nail theo ngũ hành và tone da (8 tone, sắc ấm lạnh). Có chụp ảnh tay để gợi ý dáng móng hợp. Nhập ngày sinh để tính mệnh theo năm âm lịch (Kim, Mộc, Thủy, Hỏa, Thổ), chọn màu da, rồi xem bàn tay minh họa sơn mẫu nail hợp nhất hoặc bấm Random để đổi mẫu. Có thư viện chung để mọi người tải ảnh mẫu nail lên, Claude tự phân loại kiểu, dáng và màu của ảnh, bảng màu hợp, màu nên tránh và bộ sưu tập ảnh móng thật và mẫu nail minh họa xếp theo độ hợp, chọn được dáng móng vuông, oval, tròn, almond, nhọn, coffin và độ dài.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Playfair+Display:wght@700&display=swap&subset=vietnamese">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff6f3,#1b1215);--ink:light-dark(#2a1418,#f7e8ea);--card:light-dark(#ffffff,#2a1d21);--line:light-dark(#f0dcd8,#3d2a30);--soft:light-dark(#7a5a60,#c9aab0);--acc:light-dark(#9e1846,#f17ea3);--accInk:light-dark(#fff,#2a0d17);--band:#e4e1db;--bandInk:#1d1b1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:8px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--band);color:var(--bandInk);transition:background .4s}
+.hero .wrap{display:grid;gap:24px 40px;grid-template-columns:minmax(0,380px) minmax(0,1fr);grid-template-areas:"t t" "f a"}
+.top{grid-area:t}.top p{max-width:60ch;margin:10px 0 0;opacity:.88}
+form{grid-area:f;background:var(--card);color:var(--ink);border-radius:22px;padding:22px;display:grid;gap:18px;align-self:start;box-shadow:0 18px 40px -24px rgba(0,0,0,.45)}
+label,.lbl{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
+input[type=date]{width:100%;font:inherit;font-size:16px;min-height:48px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+input:focus-visible,button:focus-visible,.tone input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.note{font-size:13px;color:var(--soft);margin:6px 0 0}
+#tetBox{display:none;align-items:center;gap:10px;font-size:15px;background:var(--bg);border-radius:12px;padding:10px 12px}
+#tetBox input{width:22px;height:22px;accent-color:var(--acc)}
+.tones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px}
+.tone{position:relative;text-align:center;font-size:13px;cursor:pointer}
+.tone input{position:absolute;opacity:0}
+.tone span{display:block;width:48px;height:48px;margin:0 auto 4px;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 -6px 10px rgba(0,0,0,.12)}
+.tone input:checked+span{border-color:var(--acc);box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--acc)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{position:relative;cursor:pointer}
+.opt input{position:absolute;opacity:0}
+.opt span{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);font-size:14px;font-weight:600}
+.opt input:checked+span{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.opt input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+button{font:inherit;font-weight:600;min-height:46px;padding:10px 18px;border-radius:999px;border:0;cursor:pointer}
+.pri{background:var(--acc);color:var(--accInk)}
+.sec{background:transparent;color:inherit;border:1.5px solid currentColor}
+.art{grid-area:a;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:end}
+.art svg{width:100%;height:auto;display:block}
+.info h3{font-size:clamp(26px,3vw,34px);margin:4px 0 10px}
+.menhline{font-weight:600;font-size:15px;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.7);box-shadow:0 1px 3px rgba(0,0,0,.3);flex:none}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.22);border:1px solid currentColor;margin:0 6px 6px 0}
+.tag.bad{border-style:dashed;opacity:.85}
+.info p{margin:8px 0 14px;font-size:15px}
+.info .btns button{background:var(--bandInk);color:var(--band)}
+.info .btns .sec{background:transparent;color:var(--bandInk)}
+.palette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+.pcol{background:var(--card);border-radius:18px;padding:18px}
+.pcol h3{font-size:22px;margin-bottom:4px}
+.pcol .sub{font-size:14px;color:var(--soft);margin:0 0 6px}
+.pcol .sw{border-color:var(--card)}
+.pcol.no{border:2px dashed var(--line);background:transparent}
+.skin{margin-top:16px;background:var(--card);border-radius:18px;padding:18px;display:grid;gap:14px 20px;grid-template-columns:56px minmax(0,1fr)}
+.skin .rows{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.skin h4{margin:0 0 4px;font-size:15px}
+.skin .sw{border-color:var(--card)}
+.skin .big{width:56px;height:56px;border-radius:50%;flex:none}
+.skin p{margin:0;max-width:75ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:18px}
+.card{background:var(--card);color:var(--ink);border:2px solid transparent;border-radius:18px;padding:12px 14px;text-align:left;font-weight:400;display:block;width:100%}
+.card[aria-pressed=true]{border-color:var(--acc)}
+.card svg{width:100%;height:auto;display:block;border-radius:12px;background:var(--bg)}
+.card b{display:block;margin:8px 0 2px;font-size:16px}
+.card small{font-size:13px;color:var(--soft)}
+.card .ok{color:var(--acc);font-weight:600}
+figure.ph{margin:0}
+#handBand{background:var(--card)}
+.hb{display:grid;gap:24px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.hb p{max-width:60ch}
+label.btn{display:inline-flex;align-items:center;font-weight:600;min-height:46px;padding:10px 18px;border-radius:999px;cursor:pointer;margin:0}
+label.btn.sec{border:1.5px solid currentColor}
+#hprev{display:block;width:100%;max-width:420px;max-height:360px;object-fit:cover;border-radius:18px;margin-top:16px}
+.hres{background:var(--bg);border-radius:18px;padding:18px}
+.hres h3{font-size:24px;margin-bottom:10px}
+.guide p{margin:0 0 8px;font-size:15px}
+.shp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start;margin:10px 0}
+.shp b.n{font-size:20px;color:var(--acc)}
+.shp span{font-size:15px}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.facts span{font-size:14px;padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
+.ph img{width:100%;height:auto;max-height:460px;object-fit:cover;border-radius:22px;display:block;box-shadow:0 18px 40px -20px rgba(0,0,0,.5)}
+.ph figcaption,.credit{font-size:13px;opacity:.85;margin-top:6px}
+.ph a,.credit a{color:inherit}
+.pgrid{columns:4 220px;column-gap:14px;margin-top:18px}
+.pcard{break-inside:avoid;margin:0 0 14px;background:var(--card);border:2px solid transparent;border-radius:18px;overflow:hidden;position:relative}
+.pcard.on{border-color:var(--acc)}
+.pcard .pimg{padding:0;margin:0;border:0;border-radius:0;background:none;color:var(--ink);text-align:left;font-weight:400;display:block;width:100%}
+.pcard .del{position:absolute;top:8px;right:8px;min-height:36px;padding:4px 12px;font-size:13px;background:rgba(20,10,12,.72);color:#fff}
+.pcard .del.sure{background:#b3122e}
+.mine{display:inline-block;font-size:12px;font-weight:600;color:var(--acc);margin-left:4px}
+.up{background:var(--card);border-radius:18px;padding:4px 18px;margin-top:16px}
+.up summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center}
+.up form{box-shadow:none;padding:6px 0 18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:start}
+.up .full{grid-column:1/-1}
+.up input[type=text],.up select,.up input[type=file]{width:100%;font:inherit;font-size:16px;min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.uprev{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.uprev span{position:relative}
+.uprev span{width:96px}
+.uprev img{width:96px;height:96px;object-fit:cover;border-radius:12px;display:block;cursor:pointer;border:3px solid transparent}
+.uprev img.cur{border-color:var(--acc)}
+.uprev small{display:block;font-size:12px;line-height:1.3;color:var(--soft);margin-top:3px}
+.ufields{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:start}
+.ufields[hidden]{display:none}
+.uprev button{position:absolute;top:-6px;right:-6px;min-height:28px;width:28px;padding:0;font-size:16px;line-height:1;background:var(--ink);color:var(--bg)}
+.pz{display:block;width:100%;margin-top:10px;min-height:76px;resize:none;font:inherit;font-size:16px;text-align:center;padding:24px 12px;border:2px dashed var(--line);border-radius:14px;background:var(--bg);color:var(--soft);cursor:pointer}
+.pz:focus,.pz.over{border-color:var(--acc);outline:none;color:var(--ink)}
+.libbar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-top:14px;font-size:15px}
+.libbar label{display:flex;align-items:center;gap:8px;font-weight:400;margin:0}
+.libbar input{width:20px;height:20px;accent-color:var(--acc)}
+.pcard img{width:100%;height:auto;display:block}
+.pcard div{padding:8px 12px 10px}
+.pcard b{display:block;font-size:15px}
+.pcard small{font-size:13px;color:var(--soft)}
+.pcard .ok{color:var(--acc);font-weight:600}
+footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "a" "f"}}
+@media(max-width:560px){.art{grid-template-columns:minmax(0,1fr)}.palette{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.hero{transition:none}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<section class="band hero" id="hero">
+ <div class="wrap">
+  <div class="top">
+   <h1>Nail hợp mệnh</h1>
+   <p>Nhập ngày sinh và chọn tone da. Trang tính mệnh theo năm âm lịch rồi sơn thử mẫu nail hợp nhất lên bàn tay bên dưới. Bấm Random để đổi mẫu khác.</p>
+  </div>
+  <form id="f">
+   <div>
+    <label for="dob">Ngày sinh (dương lịch)</label>
+    <input type="date" id="dob" name="dob" value="2000-06-15" min="1900-01-01" max="2030-12-31">
+    <p class="note" id="yearNote"></p>
+   </div>
+   <label id="tetBox" for="tet"><input type="checkbox" id="tet" name="tet"> <span id="tetTxt">Tôi sinh trước Tết Nguyên đán năm đó</span></label>
+   <div>
+    <span class="lbl">Tone da</span>
+    <div class="tones" id="tones"></div>
+   </div>
+   <div>
+    <span class="lbl">Dáng móng</span>
+    <div class="opts" id="shapes"></div>
+   </div>
+   <div>
+    <span class="lbl">Độ dài</span>
+    <div class="opts" id="lens"></div>
+   </div>
+   <div class="btns">
+    <button type="submit" class="pri" id="find">Tìm mẫu hợp nhất</button>
+    <button type="button" class="sec" id="any">Random bất kỳ</button>
+   </div>
+  </form>
+  <div class="art">
+   <div id="hand"></div>
+   <div class="info">
+    <div class="menhline" id="menhLine"></div>
+    <h3 id="dName"></h3>
+    <div id="tags"></div>
+    <div class="chips" id="dChips"></div>
+    <p id="why"></p>
+    <div class="btns"><button type="button" id="rnd">Random ảnh hợp mệnh</button><button type="button" class="sec" id="draw">Thử màu trên tay</button></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="handBand">
+ <div class="wrap hb">
+  <div>
+   <h2>Chụp tay tìm dáng móng hợp</h2>
+   <p>Chụp mu bàn tay, các ngón duỗi thẳng, dưới ánh sáng tự nhiên. Trang sẽ ước lượng tone da từ ảnh, bạn chọn thêm dáng ngón và giường móng để được gợi ý dáng móng hợp nhất. Ảnh tay chỉ dùng để phân tích, không lưu lên thư viện.</p>
+   <div class="btns">
+    <label class="btn pri" for="hcam">Chụp ảnh tay</label>
+    <label class="btn sec" for="hpick">Chọn ảnh có sẵn</label>
+   </div>
+   <input type="file" id="hcam" accept="image/*" capture="environment" hidden>
+   <input type="file" id="hpick" accept="image/*" hidden>
+   <img id="hprev" alt="Ảnh tay của bạn" hidden>
+  </div>
+  <div class="hres" id="hres">
+   <h3>Dáng móng theo dáng tay</h3>
+   <div class="guide">
+    <p><b>Ngón ngắn, đầy đặn:</b> almond, oval hoặc nhọn để ngón trông thon dài. Tránh vuông ngắn.</p>
+    <p><b>Ngón dài, thon:</b> hợp gần như mọi dáng, đẹp nhất với vuông, coffin, tròn.</p>
+    <p><b>Giường móng rộng, bè:</b> oval hoặc almond thu gọn móng. Tránh vuông bản to.</p>
+    <p><b>Giường móng hẹp, dài:</b> vuông hoặc coffin cân lại tỷ lệ.</p>
+    <p><b>Khớp ngón to:</b> oval hoặc almond dài vừa giúp mềm tay.</p>
+    <p><b>Móng yếu, hay gãy:</b> tròn hoặc oval ngắn, ít chịu lực ở góc.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Ảnh móng thật</h2>
+  <p class="note">Ảnh do bạn và mọi người tải lên, xếp theo độ hợp mệnh, đúng dáng bạn chọn được đưa lên trước. Bấm vào ảnh để xem lớn. Nút Random ở trên chọn trong chính những ảnh này.</p>
+  <details class="up" id="up">
+   <summary>Đóng góp mẫu nail vào thư viện chung</summary>
+   <form id="uf">
+    <div class="full">
+     <label for="ufile">Chọn ảnh (chọn được nhiều ảnh cùng lúc)</label>
+     <input type="file" id="ufile" accept="image/*" multiple>
+     <textarea class="pz" id="upaste" rows="2" aria-label="Dán hoặc kéo thả ảnh vào đây" placeholder="Hoặc bấm vào đây rồi nhấn Ctrl+V để dán ảnh đã copy. Kéo thả ảnh vào đây cũng được. Trên điện thoại: chạm giữ rồi chọn Dán."></textarea>
+     <div class="uprev" id="uprev"></div>
+    </div>
+    <div class="full ufields" id="ufields" hidden>
+    <div>
+     <label for="uname">Tên mẫu</label>
+     <input type="text" id="uname" maxlength="80" placeholder="Ví dụ: Mắt mèo hồng dáng almond">
+     
+    </div>
+    <div>
+     <span class="lbl">Kiểu (chọn được nhiều)</span>
+     <div class="opts" id="ustyle"></div>
+    </div>
+    <div>
+     <span class="lbl">Dáng móng</span>
+     <div class="opts" id="ushapes"></div>
+    </div>
+    <div>
+     <span class="lbl">Màu chính thuộc hành</span>
+     <div class="opts" id="uels"></div>
+     <p class="note">Kim: trắng, bạc, xám. Thủy: đen, xanh dương. Mộc: xanh lá. Hỏa: đỏ, hồng, tím, cam. Thổ: vàng, nâu, be nude.</p>
+    </div>
+    <p class="note full" id="uguess"></p>
+    </div>
+    <div class="full btns">
+     <button type="submit" class="pri" id="ubtn">Thêm vào thư viện</button>
+    </div>
+    <p class="note full" id="umsg" role="status"></p>
+   </form>
+  </details>
+  <div class="libbar"><span id="libCount"></span></div>
+  <div class="pgrid" id="pgrid"></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2 id="palTitle">Bảng màu cho mệnh của bạn</h2>
+  <div class="palette" id="palette"></div>
+  <div class="skin" id="skin"></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Mẫu minh họa hợp bạn nhất</h2>
+  <p class="note">Xếp theo độ hợp mệnh và tone da. Bấm vào một mẫu để sơn thử lên tay với dáng móng và tone da của bạn.</p>
+  <div class="grid" id="grid"></div>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap">Mệnh tính theo ngũ hành nạp âm của năm sinh âm lịch, màu hợp theo quy luật tương sinh tương khắc. Chỉ để tham khảo cho vui khi chọn mẫu nail.</div></footer>
+
+<script>
+{
+const CAN=['Giáp','Ất','Bính','Đinh','Mậu','Kỷ','Canh','Tân','Nhâm','Quý'];
+const CHI=['Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi','Thân','Dậu','Tuất','Hợi'];
+const NAP=['Hải Trung Kim','Lư Trung Hỏa','Đại Lâm Mộc','Lộ Bàng Thổ','Kiếm Phong Kim','Sơn Đầu Hỏa','Giản Hạ Thủy','Thành Đầu Thổ','Bạch Lạp Kim','Dương Liễu Mộc','Tuyền Trung Thủy','Ốc Thượng Thổ','Tích Lịch Hỏa','Tùng Bách Mộc','Trường Lưu Thủy','Sa Trung Kim','Sơn Hạ Hỏa','Bình Địa Mộc','Bích Thượng Thổ','Kim Bạch Kim','Phú Đăng Hỏa','Thiên Hà Thủy','Đại Trạch Thổ','Thoa Xuyến Kim','Tang Đố Mộc','Đại Khê Thủy','Sa Trung Thổ','Thiên Thượng Hỏa','Thạch Lựu Mộc','Đại Hải Thủy'];
+const SINH={Kim:'Thổ',Thủy:'Kim',Mộc:'Thủy',Hỏa:'Mộc',Thổ:'Hỏa'};
+const KHAC={Kim:'Hỏa',Mộc:'Kim',Thổ:'Mộc',Thủy:'Thổ',Hỏa:'Thủy'};
+const BI={Kim:'Mộc',Mộc:'Thổ',Thổ:'Thủy',Thủy:'Hỏa',Hỏa:'Kim'};
+const BAND={Kim:['#e4e1db','#1d1b1a'],Thủy:['#17325c','#f3f6fb'],Mộc:['#2d6a45','#f2f7f1'],Hỏa:['#b8283f','#fff3f3'],Thổ:['#c8963e','#22180b']};
+const ECOL={
+ Kim:[['Trắng','#f4f2ee'],['Bạc','#c9ccd1'],['Xám','#8e9196'],['Ánh kim','#e6dcc0']],
+ Thủy:[['Đen','#151517'],['Xanh dương','#2f6fb3'],['Xanh navy','#1d2a4d']],
+ Mộc:[['Xanh lá','#4f8a4b'],['Bạc hà','#bfe6d3'],['Xanh rêu','#6b7a3c']],
+ Hỏa:[['Đỏ','#b3122e'],['Hồng','#f28aa0'],['Tím','#9b6fd1'],['Cam','#e2703a']],
+ Thổ:[['Vàng','#e7c15a'],['Nâu','#a86a3d'],['Be nude','#e6c9a8']]
+};
+const TONES=[
+ {k:'su',n:'Trắng sứ',c:'#f6e3dc',b:'hong',u:'Lạnh',m:'Bạc, bạch kim',nu:['Hồng sữa','#f3d1cf'],
+  g:[['Hồng pastel','#f6c1cf'],['Đỏ rượu vang','#6d1a2c'],['Xanh navy','#1d2a4d'],['Lavender','#c9b6e8'],['Bạc chrome','#d9dde2']],
+  x:[['Be vàng','#e2c49b'],['Cam neon','#ff7a2f'],['Nude trùng da','#f2dcd2']],
+  t:'Da rất sáng, gân tay ngả xanh tím. Màu lạnh và màu trầm sâu làm tay trong và sang. Nude nên chọn tông hồng sữa, tránh be vàng vì dễ làm tay xỉn.'},
+ {k:'hong',n:'Trắng hồng',c:'#f3d3c4',b:'hong',u:'Lạnh đến trung tính',m:'Bạc, vàng hồng',nu:['Hồng đất nhạt','#e8b9b0'],
+  g:[['Hồng đào','#f28aa0'],['Đỏ cherry','#b3122e'],['Xanh navy','#1d2a4d'],['Tím mộng mơ','#9b6fd1'],['Trắng sữa','#f4efe8']],
+  x:[['Be ngả vàng','#dcbf94'],['Nâu đất','#8a5a3c']],
+  t:'Da sáng ánh hồng hợp gần như mọi màu. Đẹp nhất với pastel, hồng đào, đỏ rượu, xanh navy và bạc. Hạn chế nude be ngả vàng vì dễ làm tay trông xỉn.'},
+ {k:'nga',n:'Trắng ngà',c:'#ecc9a2',b:'nga',u:'Ấm',m:'Vàng gold, đồng',nu:['Be sữa','#e6c9a8'],
+  g:[['Cam đào','#f4a27a'],['Đỏ gạch','#b5432c'],['Gold','#e7c15a'],['Xanh olive','#6b7a3c'],['Nude be','#e6c9a8']],
+  x:[['Xám tro','#9a9ca1'],['Xanh neon lạnh','#3ce0ff'],['Tím lạnh','#7b6fd1']],
+  t:'Da ánh vàng ấm, gân tay ngả xanh lục. Hợp màu ấm và kim loại vàng. Hạn chế xám tro và xanh lạnh vì làm da trông vàng hơn.'},
+ {k:'trung',n:'Trung tính sáng',c:'#e2b998',b:'nga',u:'Trung tính',m:'Cả bạc và vàng',nu:['Nude hồng be','#e3b8a5'],
+  g:[['Hồng đất','#c97b7b'],['Đỏ cổ điển','#b3122e'],['Xanh ngọc','#2a9d8f'],['Trắng sữa','#f4efe8'],['Mauve','#a87a8c']],
+  x:[['Màu quá trùng da','#e0b896']],
+  t:'Gân tay vừa xanh vừa lục, đeo cả bạc lẫn vàng đều hợp. Bạn dễ chọn màu nhất, chỉ cần tránh nude sát màu da để tay không bị nhạt.'},
+ {k:'mat',n:'Bánh mật',c:'#c68e62',b:'mat',u:'Ấm',m:'Vàng gold, đồng',nu:['Caramel sữa','#c89a72'],
+  g:[['Đỏ cherry','#b3122e'],['Cam cháy','#c8562b'],['Caramel','#a86a3d'],['Fuchsia','#c4166f'],['Trắng sữa','#f4efe8']],
+  x:[['Nude nhạt','#ecd3bf'],['Pastel xám','#c9c3c8']],
+  t:'Da ngăm ấm nổi bật với màu đậm và rực. Trắng sữa cũng rất đẹp vì tạo tương phản. Hạn chế nude nhạt sát màu da và pastel xám.'},
+ {k:'oliu',n:'Ngăm ô liu',c:'#a98458',b:'mat',u:'Trung tính ngả xanh',m:'Vàng gold, đồng thau',nu:['Nâu hồng','#a8765f'],
+  g:[['Đỏ đô','#7a1730'],['Xanh rêu','#4f5d2f'],['Mù tạt','#d4a537'],['Tím mận','#5c1f4a'],['Đồng ánh kim','#b87333']],
+  x:[['Vàng chanh','#e6e24c'],['Xám xi măng','#8e9196']],
+  t:'Da ngăm có ánh xanh ô liu. Màu đất, màu trầm và đỏ đô làm tay rất sang. Tránh vàng chanh và xám vì dễ làm da trông xỉn màu.'},
+ {k:'nau',n:'Nâu đậm',c:'#8a5a3c',b:'nau',u:'Ấm',m:'Vàng gold',nu:['Nâu sô cô la sữa','#8f5f44'],
+  g:[['Đỏ đô','#7a1730'],['Tím mận','#5c1f4a'],['Cobalt','#1f45b8'],['Gold','#e7c15a'],['Trắng tinh','#ffffff']],
+  x:[['Be nhạt','#e9d3b8'],['Pastel loãng','#e9dbe8']],
+  t:'Da nâu sâu hợp màu có độ tương phản cao và kim loại vàng. Hạn chế be nhạt và pastel loãng vì làm tay bị xám.'},
+ {k:'sam',n:'Nâu sẫm',c:'#5c3a26',b:'nau',u:'Trung tính đến lạnh',m:'Vàng gold, bạc sáng',nu:['Nâu cacao','#6b4330'],
+  g:[['Đỏ ruby','#9b111e'],['Xanh hoàng gia','#2546a8'],['Cam rực','#ff6a2b'],['Trắng tinh','#ffffff'],['Bạc chrome','#d9dde2']],
+  x:[['Nude be nhạt','#ead6c0'],['Nâu trùng da','#5a3a28']],
+  t:'Da rất sâu hợp màu rực, neon và trắng tinh. Chrome bạc hay gold đều nổi bật. Tránh nude nhạt và nâu trùng da.'}
+];
+const TB=()=>(TONES.find(t=>t.k===tone)||TONES[1]).b;
+const ALL=['hong','nga','mat','nau'];
+const D=[
+ ['Trắng sữa thạch','solid',['#f4efe8'],['Kim'],ALL],
+ ['French nude viền trắng','french',['#efc9b8','#fbfbf8'],['Thổ','Kim'],['hong','nga','mat']],
+ ['Tráng gương bạc','chrome',['#e3e6ea','#8d939b'],['Kim'],['hong','mat','nau']],
+ ['Mắt mèo xám khói','cateye',['#3b3d42','#d5d9e0'],['Kim','Thủy'],ALL],
+ ['Vân đá cẩm thạch','marble',['#f5f3ef','#9aa0a8'],['Kim'],ALL],
+ ['Champagne nhũ','glitter',['#e9d6ad','#fff6dc'],['Thổ','Kim'],['nga','mat','nau']],
+ ['Gold tráng gương','chrome',['#efcd6a','#9c7420'],['Thổ','Kim'],['nga','mat','nau']],
+ ['Nâu caramel bóng','solid',['#a86a3d'],['Thổ'],['nga','mat','nau']],
+ ['Đồi mồi hổ phách','tortoise',['#d79a4b','#6b3a16','#2b1609'],['Thổ'],['nga','mat','nau']],
+ ['Be sữa half moon','halfmoon',['#e6c9a8','#f8efe4'],['Thổ','Kim'],['hong','nga','mat']],
+ ['Vàng bơ','solid',['#f3d77a'],['Thổ'],['nga','mat','nau']],
+ ['Đỏ cherry','solid',['#b3122e'],['Hỏa'],ALL],
+ ['Đỏ rượu vang mắt mèo','cateye',['#4f0c1d','#e0607e'],['Hỏa'],['hong','mat','nau']],
+ ['Hồng đào ombre','ombre',['#f8d7d3','#f28aa0'],['Hỏa'],['hong','nga']],
+ ['Hồng chấm bi','dots',['#f4a7b9','#ffffff'],['Hỏa','Kim'],['hong','nga']],
+ ['Hoa anh đào','flower',['#fbe3e6','#f29bb2','#f5c84c'],['Hỏa'],['hong','nga','mat']],
+ ['Tím mộng mơ ombre','ombre',['#ece2f7','#9b6fd1'],['Hỏa'],['hong','nau']],
+ ['Tím mận','solid',['#5c1f4a'],['Hỏa'],['hong','mat','nau']],
+ ['Cam đất cháy','solid',['#c8562b'],['Hỏa','Thổ'],['nga','mat','nau']],
+ ['Fuchsia nhũ','glitter',['#c4166f','#ff9ccd'],['Hỏa'],['mat','nau']],
+ ['Đỏ phối trắng accent','accent',['#b3122e','#f4efe8'],['Hỏa','Kim'],ALL],
+ ['Xanh bạc hà','solid',['#bfe6d3'],['Mộc'],['hong','nga']],
+ ['Xanh olive','solid',['#6b7a3c'],['Mộc'],['nga','mat']],
+ ['Lục bảo mắt mèo','cateye',['#0d3b2b','#3ccf8e'],['Mộc'],['hong','mat','nau']],
+ ['Lá non vẽ line','line',['#e7f1dc','#3f7a43'],['Mộc'],ALL],
+ ['Ombre lá và biển','ombre',['#9fd8b5','#4a8fc9'],['Mộc','Thủy'],['hong','nga']],
+ ['Xanh navy','solid',['#1d2a4d'],['Thủy'],ALL],
+ ['Đen bóng','solid',['#141416'],['Thủy'],ALL],
+ ['Đen vẽ line vàng','line',['#151517','#d9b45a'],['Thủy','Thổ'],ALL],
+ ['Sóng biển vân đá','marble',['#d7eaf8','#2f6fb3'],['Thủy'],['hong','nga']],
+ ['Cobalt nhũ','glitter',['#1f45b8','#9ec4ff'],['Thủy'],['hong','mat','nau']],
+ ['French đen','french',['#f0d4c8','#141414'],['Thủy','Thổ'],['hong','nga','mat']],
+ ['Xanh baby chấm bi','dots',['#bcd7f2','#ffffff'],['Thủy','Kim'],['hong','nga']],
+ ['Ánh trai xà cừ','chrome',['#f6f1f4','#b9c8de'],['Kim'],ALL],
+ ['Hoa cúc trắng nền xanh','flower',['#cfe0f2','#ffffff','#f2c94c'],['Thủy','Kim'],['hong','nga','mat']],
+ ['Aura hồng cam','aura',['#ffd9c9','#f2668b'],['Hỏa'],['hong','nga','mat']],
+ ['Aura xanh mint','aura',['#eef7f1','#5fc69a'],['Mộc'],['hong','nga']],
+ ['Aura tím khói','aura',['#2a2233','#b07ae0'],['Hỏa','Thủy'],['hong','mat','nau']],
+ ['Đính đá trên nude','gem',['#f1e6e2','#ffffff','#d8c7c0'],['Kim','Thổ'],ALL],
+ ['Đen đính đá bạc','gem',['#151517','#e9ecf0','#9aa0a8'],['Thủy','Kim'],ALL],
+ ['Y2K tim chrome','y2k',['#f9c6dc','#dfe3ea'],['Hỏa','Kim'],['hong','nga','mat']],
+ ['Y2K sao lấp lánh','y2k',['#c9dcf7','#ffffff'],['Thủy','Kim'],['hong','nga']],
+ ['Y2K mint tim xanh','y2k',['#b8f0e0','#3b8fd9'],['Mộc','Thủy'],['hong','nga']],
+ ['Giọt nước nổi 3D','3d',['#f1ece6','#e8eef4'],['Kim'],ALL],
+ ['Vẽ nổi hồng 3D','3d',['#f6d3d9','#d9405e'],['Hỏa'],['hong','nga','mat']],
+ ['Vẽ nổi gold trên đen','3d',['#1a1a1c','#e0b44a'],['Thủy','Thổ'],ALL],
+ ['Caro nâu be','checker',['#e8d3b8','#8a5a3c'],['Thổ'],['nga','mat','nau']],
+ ['Caro hồng','checker',['#fbe1e8','#f08aa5'],['Hỏa'],['hong','nga']],
+ ['Da báo','leopard',['#d9b48a','#7a4a24','#1d120a'],['Thổ'],['nga','mat','nau']],
+ ['Xoáy màu retro','swirl',['#fff3df','#e2703a','#4f8a4b'],['Hỏa','Mộc'],['nga','mat']],
+ ['Xoáy xanh biển','swirl',['#eaf3fb','#2f6fb3','#9ec4ff'],['Thủy'],['hong','nga']],
+ ['Mắt mèo vàng gold','cateye',['#2a1d0c','#f1c75b'],['Thổ'],['nga','mat','nau']],
+ ['Mắt mèo bạc trên hồng','cateye',['#d98fa4','#f4f4f7'],['Hỏa','Kim'],['hong','nga']],
+ ['Tráng gương hồng','chrome',['#f6c9d6','#c25b7c'],['Hỏa'],['hong','nga','mat']],
+ ['Tráng gương xanh rêu','chrome',['#a9c79e','#3f6a40'],['Mộc'],['nga','mat']],
+ ['Tráng gương xanh biển','chrome',['#b7d3f2','#2a5b99'],['Thủy'],['hong','mat','nau']],
+ ['Tráng gương đồng','chrome',['#e9a77a','#8a4a2a'],['Thổ','Hỏa'],['nga','mat','nau']],
+ ['French đỏ','french',['#f3d6cc','#b3122e'],['Hỏa','Thổ'],ALL],
+ ['French xanh lá','french',['#f0dccf','#4f8a4b'],['Mộc','Thổ'],['hong','nga']]
+].map(([n,p,c,e,t],id)=>({id,n,p,c,e,t}));
+
+const $=i=>document.getElementById(i);
+const menh=y=>{const i=((y-4)%60+60)%60,nap=NAP[i>>1];return{can:CAN[i%10],chi:CHI[i%12],nap,el:nap.split(' ').pop()}};
+const score=(d,E)=>d.e.reduce((s,x,k)=>s+(k?.6:1)*(x===E?3:x===SINH[E]?2:x===KHAC[E]?-3:x===BI[E]?-1:0),0);
+const rel=(x,E)=>x===E?'bản mệnh':x===SINH[E]?'tương sinh':x===KHAC[E]?'khắc mệnh':x===BI[E]?'mệnh khắc màu này':'sinh xuất';
+const rnd=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+/* drawing */
+const SHAPES=[['vuong','Vuông'],['oval','Oval'],['tron','Tròn'],['almond','Almond'],['nhon','Nhọn'],['coffin','Coffin']];
+const LENS=[['ngan','Ngắn',1.05],['vua','Vừa',1.4],['dai','Dài',1.9]];
+let shape='oval',lenK=1.4;
+const nailPath=(cx,t,w,h,sh)=>{const l=cx-w/2,r=cx+w/2,b=t+h;let tip;
+ switch(sh){
+  case'vuong':tip=`L${l},${t+3} Q${l},${t} ${l+3},${t} L${r-3},${t} Q${r},${t} ${r},${t+3}`;break;
+  case'tron':tip=`L${l},${t+w/2} A${w/2} ${w/2} 0 0 1 ${r},${t+w/2}`;break;
+  case'almond':tip=`L${l},${t+h*.45} C${l},${t+h*.15} ${cx-w*.12},${t} ${cx},${t} C${cx+w*.12},${t} ${r},${t+h*.15} ${r},${t+h*.45}`;break;
+  case'nhon':tip=`L${l},${t+h*.55} C${l},${t+h*.28} ${cx-w*.06},${t+h*.06} ${cx},${t} C${cx+w*.06},${t+h*.06} ${r},${t+h*.28} ${r},${t+h*.55}`;break;
+  case'coffin':tip=`L${l+w*.03},${t+h*.42} L${cx-w*.28},${t+2} Q${cx-w*.27},${t} ${cx-w*.23},${t} L${cx+w*.23},${t} Q${cx+w*.27},${t} ${cx+w*.28},${t+2} L${r-w*.03},${t+h*.42}`;break;
+  default:tip=`L${l},${t+w*.5} C${l},${t+w*.1} ${cx-w*.3},${t} ${cx},${t} C${cx+w*.3},${t} ${r},${t+w*.1} ${r},${t+w*.5}`;
+ }
+ return`M${l},${b} ${tip} L${r},${b} Q${cx},${b+w*.22} ${l},${b}Z`};
+function art(d,i,id,cx,y,w,h,R){
+ const [a,b,c]=d.c,x=cx-w/2,H=h+w*.3;
+ const box=f=>`<rect x="${x-2}" y="${y-2}" width="${w+4}" height="${H+4}" fill="${f}"/>`;
+ let s='';
+ switch(d.p){
+  case'french':return box(a)+`<path d="M${x-2},${y+h*.42} Q${cx},${y+h*.14} ${x+w+2},${y+h*.42} V${y-2} H${x-2}Z" fill="${b}"/>`;
+  case'ombre':return box(`url(#${id}o)`);
+  case'chrome':return box(`url(#${id}m)`);
+  case'cateye':return box(a)+box(`url(#${id}k)`);
+  case'dots':{const g=w*.3;let r=0;for(let yy=y+h*.12;yy<y+H;yy+=g,r++)for(let xx=x+(r%2?g/2:0);xx<x+w+g;xx+=g)s+=`<circle cx="${xx}" cy="${yy}" r="${w*.07}" fill="${b}"/>`;return box(a)+s}
+  case'glitter':for(let k=0;k<34;k++){const yy=y+Math.pow(R(),1.6)*H;s+=`<circle cx="${x+R()*w}" cy="${yy}" r="${(.5+R()*1.3)*w/34}" fill="${R()<.3?'#fff':b}" opacity="${.55+R()*.45}"/>`}return box(a)+s;
+  case'marble':for(let k=0;k<3;k++)s+=`<path d="M${x+R()*w},${y-2} C${x+R()*w},${y+H*.35} ${x+R()*w},${y+H*.6} ${x+R()*w},${y+H+2}" stroke="${b}" stroke-width="${(.6+R()*1.6)*w/30}" fill="none" opacity=".7"/>`;return box(a)+s;
+  case'tortoise':for(let k=0;k<7;k++)s+=`<ellipse cx="${x+R()*w}" cy="${y+R()*H}" rx="${w*(.1+R()*.15)}" ry="${w*(.08+R()*.12)}" fill="${k%3?b:c}" opacity="${.55+R()*.35}"/>`;return box(a)+s;
+  case'flower':if(i===1||i===4){const fx=cx,fy=y+h*.5,r=w*.17;for(let k=0;k<5;k++){const t=k*1.2566-1.57;s+=`<circle cx="${fx+Math.cos(t)*r}" cy="${fy+Math.sin(t)*r}" r="${w*.15}" fill="${b}"/>`}s+=`<circle cx="${fx}" cy="${fy}" r="${w*.09}" fill="${c}"/>`}else s=`<circle cx="${cx+w*.18}" cy="${y+h*.3}" r="${w*.06}" fill="${b}"/>`;return box(a)+s;
+  case'line':{const m=i%2?-1:1,q=v=>cx+m*(v-.5)*w;return box(a)+`<path d="M${q(.25)},${y+H} C${q(.1)},${y+h*.6} ${q(.85)},${y+h*.5} ${q(.6)},${y+h*.08}" stroke="${b}" stroke-width="${w*.05}" fill="none"/><ellipse cx="${q(.56)}" cy="${y+h*.46}" rx="${w*.15}" ry="${w*.06}" fill="${b}" transform="rotate(${-40*m} ${q(.56)} ${y+h*.46})"/>`}
+  case'halfmoon':return box(a)+`<ellipse cx="${cx}" cy="${y+h+w*.12}" rx="${w*.42}" ry="${h*.3}" fill="${b}"/>`;
+  case'aura':return box(a)+box(`url(#${id}a)`);
+  case'gem':{const n=(i===1||i===2)?5:2;for(let k=0;k<n;k++){const gx=cx+(k-(n-1)/2)*w*.17,gy=y+h*.8-(k%2)*w*.12,r=w*(.07+R()*.03);s+=`<circle cx="${gx}" cy="${gy}" r="${r}" fill="${b}" stroke="${c}" stroke-width="${w*.02}"/><circle cx="${gx-r*.3}" cy="${gy-r*.3}" r="${r*.35}" fill="#fff"/>`}return box(a)+s}
+  case'y2k':{const yy=y+h*.48,q=w*.26;s=i%2?`<path d="M${cx},${yy+q*.9} C${cx-q*1.6},${yy} ${cx-q*.6},${yy-q} ${cx},${yy-q*.2} C${cx+q*.6},${yy-q} ${cx+q*1.6},${yy} ${cx},${yy+q*.9}Z" fill="${b}" stroke="#fff" stroke-width="${w*.03}"/>`:`<path d="M${cx},${yy-q*1.3} Q${cx},${yy} ${cx+q},${yy} Q${cx},${yy} ${cx},${yy+q*1.3} Q${cx},${yy} ${cx-q},${yy} Q${cx},${yy} ${cx},${yy-q*1.3}Z" fill="${b}" stroke="#fff" stroke-width="${w*.03}"/><circle cx="${cx+q*.9}" cy="${yy-q*1.1}" r="${w*.04}" fill="#fff"/>`;return box(a)+s}
+  case'3d':for(let k=0;k<(i===1?4:2);k++){const gx=x+w*(.25+R()*.5),gy=y+h*(.25+R()*.5),r=w*(.09+R()*.08);s+=`<circle cx="${gx}" cy="${gy+r*.25}" r="${r}" fill="#000" opacity=".18"/><circle cx="${gx}" cy="${gy}" r="${r}" fill="${b}" opacity=".95"/><ellipse cx="${gx-r*.35}" cy="${gy-r*.4}" rx="${r*.35}" ry="${r*.22}" fill="#fff" opacity=".85"/>`}return box(a)+s;
+  case'checker':{const g=w*.25;for(let r=0;r*g<H+g;r++)for(let k=0;k*g<w+g;k++)if((r+k)%2)s+=`<rect x="${x+k*g}" y="${y+r*g}" width="${g}" height="${g}" fill="${b}"/>`;return box(a)+s}
+  case'leopard':for(let k=0;k<6;k++){const gx=x+R()*w,gy=y+R()*H,r=w*(.08+R()*.06);s+=`<ellipse cx="${gx}" cy="${gy}" rx="${r}" ry="${r*.8}" fill="${b}"/><path d="M${gx-r*1.3},${gy} A${r*1.3} ${r*1.1} 0 0 1 ${gx+r*1.1},${gy-r*.6}" stroke="${c}" stroke-width="${w*.05}" fill="none" stroke-linecap="round"/>`}return box(a)+s;
+  case'swirl':for(let k=0;k<3;k++)s+=`<path d="M${x-4},${y+H*(.15+k*.3)} C${x+w*.3},${y+H*(k*.3)} ${x+w*.6},${y+H*(.35+k*.3)} ${x+w+4},${y+H*(.12+k*.3)}" stroke="${k%2?c:b}" stroke-width="${w*.13}" fill="none"/>`;return box(a)+s;
+  case'accent':if(i===1){for(let k=0;k<22;k++)s+=`<circle cx="${x+R()*w}" cy="${y+R()*H}" r="${(.5+R())*w/36}" fill="${a}" opacity=".8"/>`;return box(b)+s}return box(a);
+  default:return box(a);
+ }
+}
+const HAND=[{cx:96,top:158,w:36},{cx:156,top:92,w:42},{cx:218,top:62,w:44},{cx:280,top:98,w:42},{cx:330,top:222,w:46,rot:26}];
+const MINI=[0,1,2,3,4].map(i=>({cx:30+i*50,top:[52,38,30,38,54][i],w:30}));
+function draw(d,skin,id,G,vb,palm){
+ const [a,b]=d.c;
+ let o=`<svg viewBox="${vb}" role="img" aria-label="${d.n}"><defs>
+<linearGradient id="${id}o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b}"/><stop offset="1" stop-color="${a}"/></linearGradient>
+<linearGradient id="${id}m" x1="0" y1="0" x2="1" y2=".3"><stop offset="0" stop-color="${b}"/><stop offset=".35" stop-color="${a}"/><stop offset=".5" stop-color="#fff"/><stop offset=".7" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>
+<linearGradient id="${id}k" x1="0" y1="1" x2="1" y2="0"><stop offset=".28" stop-color="${b}" stop-opacity="0"/><stop offset=".5" stop-color="${b}" stop-opacity=".95"/><stop offset=".72" stop-color="${b}" stop-opacity="0"/></linearGradient>
+<radialGradient id="${id}a" cx=".5" cy=".55" r=".55"><stop offset="0" stop-color="${b}"/><stop offset=".45" stop-color="${b}" stop-opacity=".7"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></radialGradient>
+<linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+</defs>`;
+ if(palm)o+=`<circle cx="215" cy="230" r="190" fill="#fff" opacity=".16"/><rect x="52" y="318" width="310" height="200" rx="80" fill="${skin}"/><rect x="52" y="318" width="310" height="200" rx="80" fill="url(#${id}s)"/>`;
+ G.forEach((f,i)=>{
+  const fw=f.w+16,T=f.top,len=palm?(f.rot?190:420-T):200,bed=T+8+f.w*1.1,nh=f.w*lenK,nt=bed-nh,R=rnd(d.id*97+i*13+1),p=nailPath(f.cx,nt,f.w,nh,shape);
+  let g=`<rect x="${f.cx-fw/2}" y="${T}" width="${fw}" height="${len}" rx="${fw/2}" fill="${skin}"/><rect x="${f.cx-fw/2}" y="${T}" width="${fw}" height="${len}" rx="${fw/2}" fill="url(#${id}s)"/>`;
+  g+=`<clipPath id="${id}c${i}"><path d="${p}"/></clipPath><g clip-path="url(#${id}c${i})">${art(d,i,id,f.cx,nt,f.w,nh,R)}</g><path d="${p}" fill="none" stroke="#000" stroke-opacity=".2"/><path d="M${f.cx-f.w*.22},${nt+nh*.2} Q${f.cx-f.w*.3},${nt+nh*.5} ${f.cx-f.w*.2},${nt+nh*.82}" stroke="#fff" stroke-opacity=".55" stroke-width="${f.w*.08}" stroke-linecap="round" fill="none"/>`;
+  o+=f.rot?`<g transform="rotate(${f.rot} ${f.cx} ${T+len})">${g}</g>`:g;
+ });
+ return o+'</svg>';
+}
+
+/* state */
+const KEY='nail-hop-menh';
+let cur=null,ranked=[],E='Kim',tone='hong',P=[],rankedP=[],curP=null,mode='photo',SAMPLE=[],LIB=[],db=null,assets=null,me=null,boss=false;
+const STYLES=['Sơn trơn','French','Tráng gương','Mắt mèo','Vẽ nổi 3D','Y2K','Ombre','Aura','Nhũ','Đính đá','Vẽ hoa','Vẽ line','Chấm bi','Caro','Da báo','Vân đá','Khác'];
+const ELS=['Kim','Thủy','Mộc','Hỏa','Thổ'];
+const mergeP=()=>{P=LIB.slice();if(curP&&!P.includes(curP))curP=null;if(!P.length)mode='draw'};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pscore=p=>score({e:p.e},E)+(p.sh===shape?1.5:0);
+const SHN=k=>(SHAPES.find(s=>s[0]===k)||['',k])[1];
+$('tones').innerHTML=TONES.map(t=>`<label class="tone" for="tone-${t.k}"><input type="radio" name="tone" id="tone-${t.k}" value="${t.k}"><span style="background:${t.c}"></span>${t.n}</label>`).join('');
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s.dob)$('dob').value=s.dob;if(s.tone&&$('tone-'+s.tone))tone=s.tone;$('tet').checked=!!s.tet}catch(e){}
+$('tone-'+tone).checked=true;
+var opt=(n,[k,l])=>`<label class="opt" for="${n}-${k}"><input type="radio" name="${n}" id="${n}-${k}" value="${k}"><span>${l}</span></label>`;
+$('shapes').innerHTML=SHAPES.map(o=>opt('shape',o)).join('');
+$('lens').innerHTML=LENS.map(o=>opt('len',o)).join('');
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s.shape&&$('shape-'+s.shape))shape=s.shape;if(s.len&&$('len-'+s.len))$('len-'+s.len).checked=true}catch(e){}
+$('shape-'+shape).checked=true;if(!document.querySelector('input[name=len]:checked'))$('len-vua').checked=true;
+
+function compute(){
+ const [Y,M,Dd]=($('dob').value||'2000-06-15').split('-').map(Number);
+ let y=Y,note='';
+ const box=$('tetBox');
+ if(M===1&&Dd<21){y=Y-1;box.style.display='none';note=`Sinh trước Tết nên tính theo năm âm lịch ${y}.`}
+ else if(M===1||(M===2&&Dd<=20)){box.style.display='flex';$('tetTxt').textContent=`Tôi sinh trước mùng 1 Tết năm ${Y}`;if($('tet').checked)y=Y-1;note=`Tết rơi vào khoảng 21/1 đến 20/2, hãy tick nếu bạn sinh trước mùng 1 Tết.`}
+ else box.style.display='none';
+ return{y,note};
+}
+function render(pick){
+ const {y,note}=compute(),m=menh(y);E=m.el;
+ tone=(document.querySelector('input[name=tone]:checked')||{}).value||'hong';
+ const T=TONES.find(t=>t.k===tone)||TONES[1];
+ shape=document.querySelector('input[name=shape]:checked').value;
+ const ln=document.querySelector('input[name=len]:checked').value;lenK=LENS.find(l=>l[0]===ln)[2];
+ try{localStorage.setItem(KEY,JSON.stringify({dob:$('dob').value,tone,tet:$('tet').checked,shape,len:ln}))}catch(e){}
+ ranked=D.map(d=>({d,s:score(d,E)+(d.t.includes(TB())?2:-1.5)})).sort((a,b)=>b.s-a.s);
+ rankedP=P.map(p=>({p,s:pscore(p)})).sort((a,b)=>b.s-a.s);
+ if(pick==='best'||!cur)cur=ranked[0].d;
+ if((pick==='best'||!curP)&&rankedP.length)curP=rankedP[0].p;
+ if(!P.length)mode='draw';
+ const hero=$('hero');hero.style.setProperty('--band',BAND[E][0]);hero.style.setProperty('--bandInk',BAND[E][1]);
+ $('yearNote').textContent=`Năm âm lịch ${y}: ${m.can} ${m.chi}. `+note;
+ $('menhLine').textContent=`${m.can} ${m.chi} ${y} · ${m.nap} · mệnh ${E}`;
+ $('draw').textContent=mode==='photo'?'Thử màu trên tay':'Xem ảnh móng thật';$('draw').hidden=!P.length;
+ if(mode==='photo'){
+  const p=curP,ps=score({e:p.e},E);
+  $('hand').innerHTML=`<figure class="ph"><img src="${esc(p.f)}" alt="${esc(p.n)}" width="${p.w}" height="${p.h}">${p.own?'':`<figcaption>Ảnh: ${esc(p.by)} · ${esc(p.lic)} · <a href="${esc(p.url)}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption>`}</figure>`;
+  $('dName').textContent=p.n;
+  $('tags').innerHTML=`<span class="tag${ps<1.5?' bad':''}">${ps>=1.5?'Hợp mệnh '+E:ps>=0?'Trung tính với mệnh '+E:'Nên cân nhắc với mệnh '+E}</span><span class="tag${p.sh===shape?'':' bad'}">Dáng ${SHN(p.sh).toLowerCase()}</span><span class="tag">${esc(p.st)}</span>`;
+  $('dChips').innerHTML='';
+  $('why').textContent='Tông màu chính thuộc hành '+p.e.map(x=>`${x} (${rel(x,E)})`).join(', ')+'.';
+ } else {
+ $('hand').innerHTML=draw(cur,T.c,'h',HAND,'0 0 430 400',true);
+ $('dName').textContent=cur.n;
+ const es=score(cur,E),tok=cur.t.includes(TB());
+ $('tags').innerHTML=`<span class="tag${es<1.5?' bad':''}">${es>=1.5?'Hợp mệnh '+E:es>=0?'Trung tính với mệnh '+E:'Nên cân nhắc với mệnh '+E}</span><span class="tag${tok?'':' bad'}">${tok?'Tôn da '+T.n.toLowerCase():'Ít tôn da '+T.n.toLowerCase()}</span>`;
+ $('dChips').innerHTML=cur.c.map(c=>`<span class="sw" style="background:${c}"></span>`).join('');
+ $('why').textContent='Tông màu chính thuộc hành '+cur.e.map(x=>`${x} (${rel(x,E)})`).join(', ')+'.';
+ }
+ $('pgrid').innerHTML=rankedP.map(({p})=>{const ps=score({e:p.e},E);const on=mode==='photo'&&p===curP,mine=p.own&&me&&p.u===me;return`<div class="pcard${on?' on':''}"><button type="button" class="pimg" data-f="${esc(p.f)}" aria-pressed="${on}"><img src="${esc(p.f)}" alt="${esc(p.n)}" width="${+p.w||400}" height="${+p.h||400}" loading="lazy"><div><b>${esc(p.n)}${mine?'<span class="mine">bạn đăng</span>':''}</b><small>${ps>=1.5?'<span class="ok">Hợp mệnh</span>':ps>=0?'Trung tính':'Nên cân nhắc'} · dáng ${SHN(p.sh).toLowerCase()} · ${esc(p.st)}</small></div></button>${p.own&&db&&(mine||boss)?`<button type="button" class="del" data-del="${esc(p.id)}">Xóa</button>`:''}</div>`}).join('');
+ $('libCount').textContent=LIB.length?`Thư viện chung: ${LIB.length} ảnh do mọi người đóng góp`:'Thư viện chưa có ảnh nào. Bấm mục bên trên để thêm ảnh mẫu nail.';
+ /* palette */
+ $('palTitle').textContent=`Bảng màu cho mệnh ${E}`;
+ const col=(h,sub,el,cls)=>`<div class="pcol ${cls||''}"><h3>${h}</h3><p class="sub">${sub}</p><div class="chips">${ECOL[el].map(([n,c])=>`<span class="chip"><span class="sw" style="background:${c}"></span>${n}</span>`).join('')}</div></div>`;
+ $('palette').innerHTML=col('Màu bản mệnh',`Hành ${E}, hợp nhất, mang lại sự cân bằng.`,E)+col('Màu tương sinh',`Hành ${SINH[E]} sinh ${E}, rất tốt, nên làm màu chủ đạo.`,SINH[E])+col('Màu nên tránh',`Hành ${KHAC[E]} khắc ${E}, hạn chế làm màu chính.`,KHAC[E],'no');
+ const ch=a=>a.map(([n,c])=>`<span class="chip"><span class="sw" style="background:${c}"></span>${n}</span>`).join('');
+ $('skin').innerHTML=`<span class="big" style="background:${T.c}"></span><div><p><b>Tone da ${T.n.toLowerCase()}</b> · sắc ${T.u.toLowerCase()} · kim loại hợp: ${T.m.toLowerCase()}.</p><p>${T.t}</p><div class="rows"><div><h4>Màu tôn da</h4><div class="chips">${ch(T.g)}</div></div><div><h4>Nude hợp nhất</h4><div class="chips">${ch([T.nu])}</div></div><div><h4>Nên tránh</h4><div class="chips">${ch(T.x)}</div></div></div></div>`;
+ /* gallery */
+ $('grid').innerHTML=ranked.slice(0,16).map(({d})=>{const es=score(d,E),ok=d.t.includes(TB());return`<button type="button" class="card" data-id="${d.id}" aria-pressed="${d===cur}">${draw(d,T.c,'g'+d.id,MINI,'0 0 250 130',false)}<b>${d.n}</b><small>${es>=1.5?`<span class="ok">Hợp mệnh</span>`:es>=0?'Trung tính':'Nên cân nhắc'} · ${ok?'tôn da':'ít tôn da'}</small></button>`}).join('');
+}
+function pickPhoto(all){
+ if(!P.length)return pickRandom(all);
+ const pool=all?P:rankedP.filter(r=>score({e:r.p.e},E)>=1.5).map(r=>r.p);
+ const list=(pool.length>1?pool:rankedP.slice(0,6).map(r=>r.p)).filter(p=>p!==curP);
+ curP=list[Math.floor(Math.random()*list.length)];mode='photo';render();
+}
+function pickRandom(all){
+ const pool=all?D:ranked.filter(r=>score(r.d,E)>=1.5&&r.d.t.includes(TB())).map(r=>r.d);
+ const list=(pool.length>1?pool:ranked.slice(0,8).map(r=>r.d)).filter(d=>d!==cur);
+ cur=list[Math.floor(Math.random()*list.length)];mode='draw';render();
+}
+$('f').addEventListener('submit',e=>{e.preventDefault();render('best')});
+$('f').addEventListener('change',e=>render(/^(shape|len)$/.test(e.target.name)?'':'best'));
+$('dob').addEventListener('input',()=>render('best'));
+$('rnd').addEventListener('click',()=>pickPhoto(false));
+$('any').addEventListener('click',()=>pickPhoto(true));
+$('draw').addEventListener('click',()=>{mode=mode==='photo'?'draw':'photo';render()});
+const top=()=>$('hero').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+$('pgrid').addEventListener('click',async e=>{
+ const d=e.target.closest('.del');
+ if(d){
+  if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent='Bấm lần nữa để xóa';setTimeout(()=>{if(d.isConnected){d.classList.remove('sure');d.textContent='Xóa'}},4000);return}
+  const it=LIB.find(x=>x.id===d.dataset.del);if(!it)return;d.disabled=true;d.textContent='Đang xóa...';
+  try{await db.collection('library').doc(it.id).delete();try{await assets.delete(it.asset)}catch(_){}}catch(err){d.disabled=false;d.textContent='Xóa không được, thử lại'}
+  return}
+ const b=e.target.closest('.pimg');if(!b)return;curP=P.find(p=>p.f===b.dataset.f);mode='photo';render();top()});
+/* upload */
+$('ustyle').innerHTML=STYLES.map((x,i)=>`<label class="opt" for="ust-${i}"><input type="checkbox" id="ust-${i}" value="${x}"><span>${x}</span></label>`).join('');
+$('ushapes').innerHTML=SHAPES.map(o=>opt('ushape',o)).join('');$('ushape-oval').checked=true;
+$('uels').innerHTML=ELS.map(x=>`<label class="opt" for="uel-${x}"><input type="checkbox" id="uel-${x}" value="${x}"><span>${x}</span></label>`).join('');
+const umsg=t=>$('umsg').textContent=t;
+const hsl=(r,g,b)=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;if(!d)return[0,0,l];const s=d/(1-Math.abs(2*l-1));let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return[(h*60+360)%360,s,l]};
+const elOf=([h,s,l])=>l<.18?'Thủy':s<.15?'Kim':(h<15||h>=290)?'Hỏa':h<45?(s>.55&&l<.6?'Hỏa':'Thổ'):h<70?'Thổ':h<170?'Mộc':h<260?'Thủy':'Hỏa';
+async function shrink(file){
+ const bm=await createImageBitmap(file),k=Math.min(1,1400/Math.max(bm.width,bm.height)),c=document.createElement('canvas');
+ c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));return{blob,w:c.width,h:c.height,c};
+}
+function guess(c){
+ const t=document.createElement('canvas');t.width=t.height=40;const x=t.getContext('2d');x.drawImage(c,0,0,40,40);
+ const px=x.getImageData(0,0,40,40).data,cnt={};
+ for(let i=0;i<px.length;i+=4){const q=hsl(px[i],px[i+1],px[i+2]);if(q[0]>=8&&q[0]<=40&&q[1]>.15&&q[1]<.6&&q[2]>.35&&q[2]<.85)continue;if(q[2]>.92)continue;const e=elOf(q);cnt[e]=(cnt[e]||0)+1}
+ return Object.entries(cnt).sort((a,b)=>b[1]-a[1]).filter(([,n],i,a)=>i===0||n>a[0][1]*.45).slice(0,2).map(([e])=>e);
+}
+let pend=[],sel=-1,smp=null;
+const blank=()=>({n:'',st:[],sh:'oval',e:[],busy:false,note:''});
+function showPend(){
+ $('uprev').innerHTML='';
+ pend.forEach((it,i)=>{const w=document.createElement('span'),im=document.createElement('img'),x=document.createElement('button'),c=document.createElement('small');
+  im.alt='';im.src=it.u;im.tabIndex=0;im.className=i===sel?'cur':'';im.title='Bấm để xem và sửa thông tin ảnh này';
+  im.addEventListener('click',()=>{sel=i;fillForm();showPend()});
+  c.textContent=it.busy?'Đang phân loại...':it.note||(it.st.length?it.st.slice(0,2).join(', '):'');
+  x.type='button';x.textContent='×';x.setAttribute('aria-label','Bỏ ảnh này');
+  x.addEventListener('click',()=>{URL.revokeObjectURL(it.u);pend.splice(i,1);if(sel>=pend.length)sel=pend.length-1;fillForm();showPend()});
+  w.append(im,x,c);$('uprev').appendChild(w)});
+ $('ufields').hidden=!pend.length;
+}
+function fillForm(){
+ const it=pend[sel];if(!it)return;
+ $('uname').value=it.n;
+ document.querySelectorAll('#ustyle input').forEach(x=>x.checked=it.st.includes(x.value));
+ const r=$('ushape-'+it.sh);if(r)r.checked=true;
+ ELS.forEach(x=>$('uel-'+x).checked=it.e.includes(x));
+ $('uguess').textContent=pend.length>1?`Đang sửa ảnh ${sel+1}/${pend.length}. Bấm ảnh khác ở trên để sửa ảnh đó.`:'';
+}
+function readForm(){
+ const it=pend[sel];if(!it)return;
+ it.n=$('uname').value.trim();
+ it.st=[...document.querySelectorAll('#ustyle input:checked')].map(x=>x.value);
+ it.sh=(document.querySelector('input[name=ushape]:checked')||{}).value||'oval';
+ it.e=ELS.filter(x=>$('uel-'+x).checked);it.touched=true;
+}
+['uname','ustyle','ushapes','uels'].forEach(id=>$(id).addEventListener('input',readForm));
+['ustyle','ushapes','uels'].forEach(id=>$(id).addEventListener('change',()=>{readForm();showPend()}));
+const SHK=SHAPES.map(x=>x[0]);
+const PROMPT=`Đây là ảnh một mẫu nail. Hãy phân loại mẫu móng trong ảnh, chỉ nhìn vào móng (bỏ qua màu da, nhẫn và phông nền).
+Trả lời CHỈ một đối tượng JSON, không thêm chữ nào khác:
+{"la_nail": true hoặc false (false nếu ảnh không có móng tay sơn/làm đẹp),
+ "ten": tên mẫu ngắn bằng tiếng Việt, tối đa 6 từ, ví dụ "Mắt mèo hồng đính đá",
+ "kieu": mảng 1-4 kiểu, chỉ chọn trong ${JSON.stringify(STYLES)},
+ "dang": một trong ${JSON.stringify(SHK)} (vuong=vuông, tron=tròn, nhon=nhọn/stiletto),
+ "hanh": mảng 1-2 hành của màu chủ đạo trên móng, chỉ chọn trong ["Kim","Thủy","Mộc","Hỏa","Thổ"]}
+Quy tắc hành theo màu: Kim = trắng, bạc, xám, ánh kim bạc, trong suốt. Thủy = đen, xanh dương, xanh navy. Mộc = xanh lá, xanh mint, xanh rêu. Hỏa = đỏ, hồng, tím, cam. Thổ = vàng, gold, nâu, be, nude.
+Ví dụ: {"la_nail":true,"ten":"French trắng dáng almond","kieu":["French"],"dang":"almond","hanh":["Kim","Thổ"]}`;
+let q=Promise.resolve();
+function classify(it){
+ it.busy=true;
+ q=q.then(async()=>{
+  try{
+   if(!smp)throw{code:'none'};
+   const {blob}=await shrink(it.f),r=await smp.json(PROMPT,{images:[blob]});
+   if(!it.touched){
+    if(r&&r.la_nail===false)it.note='Có vẻ không phải ảnh nail';
+    if(r&&typeof r.ten==='string')it.n=r.ten.slice(0,80);
+    if(r&&Array.isArray(r.kieu))it.st=r.kieu.map(String).filter(x=>STYLES.includes(x));
+    if(r&&SHK.includes(r.dang))it.sh=r.dang;
+    if(r&&Array.isArray(r.hanh))it.e=r.hanh.map(String).filter(x=>ELS.includes(x));
+   }
+  }catch(err){
+   try{if(!it.touched&&!it.e.length){const {c}=await shrink(it.f);it.e=guess(c)}}catch(_){}
+   if(err&&err.code&&err.code!=='none'&&err.code!=='cancelled')it.note='Chưa tự phân loại được, bạn chọn tay nhé';
+  }
+  it.busy=false;if(pend[sel]===it)fillForm();showPend();
+ });
+}
+async function addFiles(list){
+ const fs=[...list].filter(f=>f&&/^image\//.test(f.type));
+ if(!fs.length)return umsg('Không thấy ảnh nào. Hãy copy chính tấm ảnh (chuột phải vào ảnh, chọn Sao chép hình ảnh) rồi dán lại.');
+ fs.forEach(f=>{const it=Object.assign(blank(),{f,u:URL.createObjectURL(f)});pend.push(it);classify(it)});
+ if(sel<0)sel=0;fillForm();showPend();umsg(`Đã có ${pend.length} ảnh chờ tải lên. Trang đã tự đoán hành màu, bạn chọn thêm kiểu và dáng nhé.`);
+}
+$('ufile').addEventListener('change',()=>{addFiles($('ufile').files);$('ufile').value=''});
+const pz=$('upaste');
+pz.addEventListener('paste',e=>{e.preventDefault();const it=[...(e.clipboardData?.items||[])].filter(i=>i.kind==='file').map(i=>i.getAsFile());addFiles(it.length?it:e.clipboardData?.files||[]);pz.value=''});
+pz.addEventListener('input',()=>{pz.value=''});
+pz.addEventListener('dragover',e=>{e.preventDefault();pz.classList.add('over')});
+pz.addEventListener('dragleave',()=>pz.classList.remove('over'));
+pz.addEventListener('drop',e=>{e.preventDefault();pz.classList.remove('over');addFiles(e.dataTransfer.files)});
+document.addEventListener('paste',e=>{if(!$('up').open||e.target===pz||/input|textarea/i.test(e.target.tagName))return;const it=[...(e.clipboardData?.items||[])].filter(i=>i.kind==='file').map(i=>i.getAsFile());if(it.length){e.preventDefault();addFiles(it)}});
+$('uf').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!db||!assets)return umsg('Chưa kết nối được kho ảnh. Chủ trang cần điền thông tin Supabase vào config.js.');
+ if(!pend.length)return umsg('Bạn chọn hoặc dán ít nhất một ảnh nhé.');
+ if(pend.some(x=>x.busy))return umsg('Trang vẫn đang xử lý ảnh, chờ vài giây rồi bấm lại nhé.');
+ const bad=pend.findIndex(x=>!x.e.length||!x.st.length);
+ if(bad>=0){sel=bad;fillForm();showPend();return umsg(`Ảnh ${bad+1} còn thiếu kiểu hoặc hành màu, bạn chọn giúp nhé.`)}
+ $('ubtn').disabled=true;let ok=0;const all=pend.slice();
+ for(const [i,it] of all.entries()){
+  umsg(`Đang tải ảnh ${i+1}/${all.length}...`);
+  try{
+   const {blob,w,h}=await shrink(it.f),a=await assets.upload(blob);
+   await db.collection('library').add({u:me||'',asset:a.id,n:it.n||`${it.st.slice(0,2).join(' ')} dáng ${SHN(it.sh).toLowerCase()}`,sh:it.sh,st:it.st.join(', '),e:it.e,w,h,at:Date.now()});ok++;
+   URL.revokeObjectURL(it.u);pend.splice(pend.indexOf(it),1);
+  }catch(err){umsg(`Ảnh ${i+1} chưa tải được: ${err&&err.message||err}`);}
+ }
+ $('ubtn').disabled=false;sel=pend.length?0:-1;fillForm();showPend();
+ if(ok&&!pend.length){umsg(`Đã thêm ${ok} ảnh vào thư viện chung.`);$('uf').reset()}
+});
+
+/* hand analysis */
+const HPROMPT=`Đây là ảnh bàn tay của một người muốn làm nail. Hãy phân tích, chỉ trả lời một đối tượng JSON, không thêm chữ nào khác:
+{"la_ban_tay": true/false (có thấy rõ bàn tay và móng không),
+ "tone": một trong ${JSON.stringify(TONES.map(t=>t.k))} theo bảng: ${TONES.map(t=>t.k+'='+t.n).join(', ')},
+ "sac": "Lạnh" | "Ấm" | "Trung tính",
+ "ngon": mô tả ngắn độ dài và độ đầy của ngón, ví dụ "ngón dài vừa, thon",
+ "mong": mô tả ngắn giường móng, ví dụ "giường móng ngắn, hơi rộng",
+ "dang": mảng 3 dáng hợp nhất theo thứ tự, mỗi phần tử {"k": một trong ${JSON.stringify(SHAPES.map(x=>x[0]))}, "ly_do": 1 câu tiếng Việt},
+ "tranh": {"k": dáng nên tránh, "ly_do": 1 câu},
+ "do_dai": "Ngắn" | "Vừa" | "Dài" (độ dài móng khuyên dùng),
+ "loi_khuyen": 1-2 câu tiếng Việt}
+Mã dáng: vuong=vuông, oval, tron=tròn, almond, nhon=nhọn/stiletto, coffin. Ánh sáng ảnh có thể làm sai màu da, hãy ước lượng hợp lý.`;
+let hres=null;
+function avgTone(c){
+ const t=document.createElement('canvas');t.width=t.height=60;const x=t.getContext('2d');x.drawImage(c,0,0,60,60);
+ const d=x.getImageData(15,15,30,30).data;let R=0,G=0,B=0,n=0;
+ for(let i=0;i<d.length;i+=4){const q=hsl(d[i],d[i+1],d[i+2]);if(q[0]>=5&&q[0]<=45&&q[1]>.12&&q[2]>.15&&q[2]<.9){R+=d[i];G+=d[i+1];B+=d[i+2];n++}}
+ if(n<20)return null;R/=n;G/=n;B/=n;
+ let best=null,bd=1e9;TONES.forEach(t=>{const h=parseInt(t.c.slice(1),16),dd=(R-(h>>16))**2+(G-(h>>8&255))**2+(B-(h&255))**2;if(dd<bd){bd=dd;best=t}});return best;
+}
+function showHand(){
+ const o=hres;if(!o)return;
+ const T=TONES.find(t=>t.k===o.tone),L=LENS.find(l=>l[1]===o.do_dai);
+ const sh=(o.dang||[]).filter(x=>x&&SHAPES.some(s=>s[0]===x.k)).slice(0,3);
+ $('hres').innerHTML=`<h3>Kết quả cho tay của bạn</h3>
+  <div class="facts">${T?`<span>Tone da: ${esc(T.n)}</span>`:''}${o.sac?`<span>Sắc ${esc(String(o.sac).toLowerCase())}</span>`:''}${o.ngon?`<span>${esc(o.ngon)}</span>`:''}${o.mong?`<span>${esc(o.mong)}</span>`:''}${L?`<span>Độ dài nên làm: ${esc(L[1].toLowerCase())}</span>`:''}</div>
+  ${sh.map((x,i)=>`<div class="shp"><b class="n">${i+1}. ${esc(SHN(x.k))}</b><span>${esc(x.ly_do||'')}</span></div>`).join('')}
+  ${o.tranh&&SHAPES.some(s=>s[0]===o.tranh.k)?`<p><b>Nên tránh: ${esc(SHN(o.tranh.k).toLowerCase())}.</b> ${esc(o.tranh.ly_do||'')}</p>`:''}
+  ${o.loi_khuyen?`<p>${esc(o.loi_khuyen)}</p>`:''}
+  ${o.note?`<p class="note">${esc(o.note)}</p>`:''}
+  <div class="btns"><button type="button" class="pri" id="happly">Áp dụng tone da và dáng gợi ý</button></div>`;
+ $('happly').addEventListener('click',()=>{
+  if(T)$('tone-'+T.k).checked=true;
+  if(sh[0])$('shape-'+sh[0].k).checked=true;
+  if(L)$('len-'+L[0]).checked=true;
+  render('best');$('hero').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+ });
+}
+async function analyzeHand(f){
+ if(!f||!/^image\//.test(f.type))return;
+ const im=$('hprev');im.src=URL.createObjectURL(f);im.hidden=false;
+ $('hres').innerHTML='<h3>Đang xem tay của bạn...</h3>';
+ let c=null;try{c=(await shrink(f)).c}catch(_){}
+ if(smp){
+  try{const {blob}=await shrink(f),o=await smp.json(HPROMPT,{images:[blob]});
+   if(o&&o.la_ban_tay===false){$('hres').innerHTML='<h3>Chưa thấy rõ bàn tay</h3><p>Bạn chụp lại mu bàn tay, các ngón duỗi thẳng, đủ sáng nhé.</p>';return}
+   hres=o||{};if(!TONES.some(t=>t.k===hres.tone)){const g=c&&avgTone(c);if(g)hres.tone=g.k}
+   return showHand();
+  }catch(e){if(e&&e.code==='cancelled')return}
+ }
+ const g=c&&avgTone(c);
+ hres={tone:g&&g.k,tone:g&&g.k};handRules();
+}
+const GUIDE=$('hres').innerHTML;
+const WHY={vuong:'Cạnh thẳng làm ngón dài trông cân đối, sang.',oval:'Bo tròn mềm mại, hợp gần như mọi bàn tay.',tron:'Gọn, ít gãy, hợp ngón dài.',almond:'Đầu thon làm ngón trông dài và thanh hơn.',nhon:'Kéo dài ngón tối đa, rất thon.',coffin:'Thon dần rồi bằng đầu, cân lại giường móng hẹp.'};
+let hn='tb',hm='vua';
+function handRules(){
+ const sc={vuong:0,oval:1,tron:0,almond:1,nhon:0,coffin:0},add=o=>Object.entries(o).forEach(([k,v])=>sc[k]+=v);
+ add({dai:{vuong:2,coffin:2,tron:1,oval:1},tb:{oval:2,almond:1,vuong:1,coffin:1},ngan:{almond:3,oval:2,nhon:2,vuong:-2,tron:-1}}[hn]);
+ add({rong:{oval:2,almond:2,vuong:-2,coffin:-1},vua:{},hep:{vuong:2,coffin:2,nhon:-1}}[hm]);
+ const o=Object.entries(sc).sort((a,b)=>b[1]-a[1]),tone=hres&&hres.tone;
+ hres={tone,dang:o.slice(0,3).map(([k])=>({k,ly_do:WHY[k]})),tranh:{k:o[5][0],ly_do:'Ít hợp với dáng ngón và giường móng bạn chọn.'},do_dai:hn==='ngan'?'Vừa':'Ngắn',note:tone?'Tone da ước lượng từ màu ảnh, ánh sáng có thể làm lệch, bạn chỉnh lại ở mục Tone da nếu cần.':''};
+ showHand();
+ const pick=(id,lab,arr,cur)=>`<div style="margin:8px 0"><span class="lbl">${lab}</span><div class="opts">${arr.map(([k,l])=>`<label class="opt" for="${id}-${k}"><input type="radio" name="${id}" id="${id}-${k}" value="${k}"${k===cur?' checked':''}><span>${l}</span></label>`).join('')}</div></div>`;
+ $('hres').insertAdjacentHTML('afterbegin',`<h3>Tay của bạn thế nào?</h3>${pick('hn','Ngón tay',[['dai','Dài, thon'],['tb','Trung bình'],['ngan','Ngắn, đầy']],hn)}${pick('hm','Giường móng',[['rong','Rộng, bè'],['vua','Vừa'],['hep','Hẹp, dài']],hm)}`);
+ $('hres').querySelectorAll('input[name=hn],input[name=hm]').forEach(x=>x.addEventListener('change',()=>{if(x.name==='hn')hn=x.value;else hm=x.value;handRules()}));
+}
+handRules();
+['hcam','hpick'].forEach(id=>$(id).addEventListener('change',()=>{const f=$(id).files[0];$(id).value='';analyzeHand(f)}));
+/* Supabase */
+const CFG=window.NAIL_CONFIG||{},SB=(CFG.url||'').replace(/\/+$/,''),KEYS=CFG.key||'';
+const H=x=>Object.assign({apikey:KEYS,Authorization:'Bearer '+KEYS},x||{});
+const pub=p=>SB+'/storage/v1/object/public/nails/'+p.split('/').map(encodeURIComponent).join('/');
+async function loadLib(){
+ const res=await fetch(SB+'/rest/v1/nails?select=*&order=created_at.desc&limit=1000',{headers:H()});
+ if(!res.ok)throw new Error('HTTP '+res.status);
+ const rows=await res.json();
+ LIB=rows.filter(x=>typeof x.path==='string'&&/^u\/[\w.-]+$/.test(x.path)).map(x=>({u:'',n:String(x.n||'Mẫu nail'),sh:SHAPES.some(s=>s[0]===x.sh)?x.sh:'oval',st:String(x.st||''),e:Array.isArray(x.e)?x.e.filter(v=>ELS.includes(v)):[],w:+x.w||0,h:+x.h||0,at:Date.parse(x.created_at)||0,asset:x.path,id:String(x.id),own:true,f:pub(x.path)}));
+ const had=curP;mergeP();if(!had&&P.length)mode='photo';render(had?'':'best');
+}
+if(SB&&KEYS){
+ assets={upload:async blob=>{
+  const id=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)),path='u/'+id+'.jpg';
+  const res=await fetch(SB+'/storage/v1/object/nails/'+path,{method:'POST',headers:H({'Content-Type':'image/jpeg','x-upsert':'false'}),body:blob});
+  if(!res.ok)throw new Error('Tải ảnh lỗi ('+res.status+')');return{id:path};
+ }};
+ db={collection:()=>({add:async d=>{
+  const res=await fetch(SB+'/rest/v1/nails',{method:'POST',headers:H({'Content-Type':'application/json',Prefer:'return=minimal'}),body:JSON.stringify({path:d.asset,n:d.n,sh:d.sh,st:d.st,e:d.e,w:d.w,h:d.h})});
+  if(!res.ok)throw new Error('Lưu thông tin lỗi ('+res.status+')');
+  setTimeout(()=>loadLib().catch(()=>{}),300);
+ }})};
+ loadLib().catch(e=>{$('libCount').textContent='Chưa tải được thư viện ảnh: '+e.message});
+} else {
+ $('libCount').textContent='Chưa kết nối kho ảnh. Chủ trang cần điền thông tin Supabase vào config.js.';
+}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;cur=D[+b.dataset.id];mode='draw';render();$('hero').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+addEventListener('nail:export',e=>e.detail.setRows('#grid',ranked.map(({d})=>({'Mẫu':d.n,'Kiểu':d.p,'Màu':d.c.join(', '),'Hành':d.e.join(', '),'Hợp mệnh':score(d,E)>=1.5?'Có':'Không','Tôn da':d.t.includes(TB())?'Có':'Không'}))));
+render('best');
+}
+</script>
+</body>
+</html>
